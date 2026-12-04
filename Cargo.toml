@@ -1,0 +1,11 @@
+[workspace]
+resolver = "3"
+members = ["crates/galata-controlroom-core", "crates/galata-controlroom"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.dependencies]
+galata-controlroom-core = { path = "crates/galata-controlroom-core" }

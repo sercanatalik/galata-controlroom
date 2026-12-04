@@ -1,0 +1,7 @@
+/target
+
+# The maintainer's local tooling, as in the sibling trees.
+/.claude/
+/openspec/
+
+.DS_Store
