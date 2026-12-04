@@ -55,7 +55,7 @@ async fn algos(headers: HeaderMap) -> (StatusCode, Json<Value>) {
                         "last_market_micros": null, "last_order": null,
                         "last_failure": null, "starts": []}},
             // Never started.
-            {"name": "a3", "strategy": "s3", "venue": "hyperliquid", "alias": "main",
+            {"name": "a3", "strategy": "s3", "venue": "hyperliquid", "alias": "acct",
              "enabled": true, "paused": false, "changed_by": "operator", "changed_at": 3,
              "status": {"freshness": "never", "follows": "unknown", "starts": []}},
             // A galata-markets from before status: a record alone.
