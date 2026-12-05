@@ -23,6 +23,10 @@ pub trait Secrets: Send + Sync {
 /// The name galata-markets' token is kept under.
 pub const MARKETS_TOKEN_NAME: &str = "markets-controlboard-token";
 
+/// The name the voice service's token is kept under: a token of its own,
+/// never galata-markets'.
+pub const VOICE_TOKEN_NAME: &str = "voice-token";
+
 /// Secrets held in memory for the life of the process.
 #[derive(Default)]
 pub struct MemorySecrets(Mutex<HashMap<String, String>>);

@@ -19,7 +19,10 @@ tokio = { version = "1.54.1", features = ["rt-multi-thread", "sync"] }
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSError"] }
+# Squawk's clips are played with AVAudioPlayer, from memory: no clip is
+# written to disk.
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioPlayer"] }
 
 [dev-dependencies]
 gpui-kit = { version = "=0.10.0", features = ["test-support"] }

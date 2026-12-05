@@ -1,13 +1,18 @@
 //! galata-controlroom: the operator's control room for galata. Its first
 //! section is the algos: how each one and its runner stand, what it has made
-//! and done, and the switches that enable, disable, pause and resume it.
+//! and done, and the switches that enable, disable, pause and resume it. Its
+//! second is Squawk: the watcher's messages, spoken as they arrive.
 
 mod algos;
 mod dialog;
+mod player;
 mod room;
 mod settings;
 #[cfg(feature = "shot")]
 mod shot;
+mod squawk;
+#[cfg(test)]
+mod squawk_tests;
 mod theme;
 mod ui;
 #[cfg(test)]
@@ -42,6 +47,9 @@ pub struct Core {
     /// Where galata-markets answers, once connected in settings. Its token
     /// is read from `secrets` when needed, never kept here.
     pub markets_url: Option<Address>,
+    /// Where the voice service answers, once set in settings: a service of
+    /// its own, with a token of its own in `secrets`.
+    pub voice_url: Option<Address>,
 }
 
 impl Global for Core {}
@@ -128,6 +136,7 @@ fn main() {
                 store,
                 secrets: secrets(),
                 markets_url: settings.markets_url,
+                voice_url: settings.voice_url,
             });
 
             // `GALATA_CONTROLROOM_SIZE=1100x700` opens the window at another size.
