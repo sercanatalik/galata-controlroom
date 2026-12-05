@@ -32,7 +32,9 @@ fn now() -> i64 {
     NOW as i64 * 1_000
 }
 
-fn open(cx: &mut TestAppContext) -> (WindowHandle<Root>, Entity<Room>, tempfile::TempDir) {
+pub(crate) fn open(
+    cx: &mut TestAppContext,
+) -> (WindowHandle<Root>, Entity<Room>, tempfile::TempDir) {
     open_tall(cx, crate::DEFAULT_WINDOW_HEIGHT)
 }
 
@@ -58,6 +60,7 @@ fn open_tall(
             // Tests never touch the real keychain.
             secrets: Arc::new(MemorySecrets::default()),
             markets_url: settings.markets_url,
+            voice_url: settings.voice_url,
         });
         let (window, room) = gpui_kit::open_window(
             WindowOptions {
@@ -144,7 +147,7 @@ fn drawn(cx: &mut TestAppContext, window: WindowHandle<Root>, room: &Entity<Room
     .unwrap()
 }
 
-fn click(cx: &mut TestAppContext, window: WindowHandle<Root>, id: &'static str) {
+pub(crate) fn click(cx: &mut TestAppContext, window: WindowHandle<Root>, id: &'static str) {
     cx.update_window(window.into(), |_, window, cx| {
         window.render_frame(cx);
         window.click(id, cx);
@@ -153,7 +156,7 @@ fn click(cx: &mut TestAppContext, window: WindowHandle<Root>, id: &'static str) 
     cx.run_until_parked();
 }
 
-fn shown(cx: &mut TestAppContext, window: WindowHandle<Root>, id: &'static str) -> bool {
+pub(crate) fn shown(cx: &mut TestAppContext, window: WindowHandle<Root>, id: &'static str) -> bool {
     cx.update_window(window.into(), |_, window, cx| {
         window.render_frame(cx);
         window.try_find(id).is_some()

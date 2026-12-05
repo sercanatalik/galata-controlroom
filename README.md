@@ -4,8 +4,14 @@ The operator's control room for galata: a macOS app that shows how each algo
 and its runner stand, what it has made and done, and holds the switches that
 enable, disable, pause and resume it and reset its paper account.
 
-Everything it shows is read from galata-markets, and every control is one
-request to galata-markets. The app keeps no state of its own about an algo.
+Everything it shows of an algo is read from galata-markets, and every control
+is one request to galata-markets. The app keeps no state of its own about an
+algo.
+
+A second section, **Squawk**, plays the watcher's messages aloud as they
+arrive. Its clips come from the voice service (`galata-voice`, in
+galata-watcher), a second connection with a token of its own. Nothing about
+an algo is ever sent there.
 
 ```text
 +-- algos ---------+-- a1 ---------------------- [pause] [power] [reset] --+
@@ -41,6 +47,14 @@ Open Settings (the gear, top right) and enter:
 The address is kept in the settings file. The token is kept in the macOS
 Keychain under the service `dev.galata.controlroom`; it is in no file and is
 not shown again after saving. Remove deletes it from the keychain.
+
+The **voice service** is set in the same page, apart from galata-markets:
+its address (for example `http://100.64.0.1:8795`) and its own token, kept in
+the keychain as `voice-token`. The page also chooses whether a market update
+names three movers or five; that choice is sent to the voice service. The
+footer states each connection separately. Without a voice service, or with
+one that refuses the token or does not answer, Algos works as before and
+Squawk says why it has no clips.
 
 When the app cannot show the algos it says which of these is the cause:
 
@@ -158,12 +172,62 @@ Outcomes to act on:
   through. The app sends nothing again; check the algo before repeating.
 - **galata-markets refused**: its reason is shown as it gave it.
 
+## The Squawk section
+
+![Squawk](docs/shots/squawk.png)
+
+Clips play while the app is open, whichever section is showing.
+
+| Topic | How it is played |
+|---|---|
+| risk | At once, stopping any other clip, a replay included. What it stopped does not resume. |
+| ops, algos | Each in turn, in order of arrival. |
+| markets, book | Only the latest: a newer clip replaces an older one still waiting. |
+
+- **Topics**: a switch each, and Mute all, which switches every topic off and,
+  used again, back to what they were. A clip of a topic that is off is listed,
+  not played.
+- **Speaking**: the message as written and as spoken, and how far through.
+  Previous, Pause, Skip, Clear queue, Mute and the volume. With the sound
+  muted, clips pass through as if heard.
+- **Today**: each entry with one state, shown by a shape and a word as well as
+  a colour: Speaking, Next, Spoken, Replaying, Replaced, Skipped, Unspoken,
+  Topic off, Missed, No clip. Choosing an entry plays it again; new clips then
+  wait, except risk, until it ends or Back to live is used.
+- **After a gap** (the Mac slept, the app was closed, the voice service could
+  not be reached): only risk clips under ten minutes old are played. The rest
+  are listed as Missed and a notice gives the span and the count per topic.
+- **Voice service**: how long ago the feed was read, both models' states, how
+  many of today's summaries used stored phrases, and how many messages could
+  not be read out.
+
+Entries handled in an earlier launch are listed by what the service says of
+them (spoken, unspoken, no clip): their state then is not kept.
+
+## What the app keeps
+
+`settings.json` in `~/Library/Application Support/galata-controlroom`, mode
+600, holds exactly:
+
+```json
+{"v": 1,
+ "markets_url": "http://100.64.0.1:8780",
+ "voice_url": "http://100.64.0.1:8795",
+ "squawk": {"off": ["book"], "volume": 60, "last_entry": 300}}
+```
+
+the two addresses, the topics switched off, the volume and the number of the
+last entry handled, so a reopened app asks only for what follows it and never
+plays an entry twice. No token, clip, script or message text is written to
+disk: tokens are in the keychain, and a clip is fetched into memory and played
+from there.
+
 ## Layout
 
 | Path | Holds |
 |---|---|
-| `crates/galata-controlroom-core` | No UI: the galata-markets client and models, the state of an algo, the reader, the settings file, the keychain. |
-| `crates/galata-controlroom` | The window: shell, settings, the Algos section, dialogs. |
+| `crates/galata-controlroom-core` | No UI: the galata-markets client and models, the state of an algo, the reader, the voice service's client and feed, Squawk's playback rules, the settings file, the keychain. |
+| `crates/galata-controlroom` | The window: shell, settings, the Algos and Squawk sections, the audio player, dialogs. |
 | `assets` | Fonts, the theme, the logo, icons. |
 
 ## Screenshots without a screen
@@ -180,7 +244,9 @@ GALATA_CONTROLROOM_SHOT=/tmp/algos.png GALATA_CONTROLROOM_SHOT_STATE=demo \
 synthetic algos in every state; with it, `algo=<name>`,
 `dialog=pause|resume|disable|enable|reset`,
 `report=done|unacked|unknown|refused`, `old=1`, and `tab=limits|params` with
-`edit=1` for an edit in progress; `settings=1` opens Settings.
+`edit=1` for an edit in progress; `settings=1` opens Settings. `squawk=1`
+shows Squawk with invented entries; no voice service is read and no sound is
+made.
 
 ## Provenance
 
