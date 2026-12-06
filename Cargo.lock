@@ -2128,7 +2128,7 @@ dependencies = [
 
 [[package]]
 name = "galata-controlroom"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "chrono",
  "galata-controlroom-core",
@@ -2146,7 +2146,7 @@ dependencies = [
 
 [[package]]
 name = "galata-controlroom-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "axum",
  "dirs 7.0.0",
